@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Release Ready — Creator-first pre-publication workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16181a;
+    --bg-raised: #1c1f22;
+    --card: #202327;
+    --card-border: #2b2f33;
+    --text: #ece9e2;
+    --text-dim: #9a9d9f;
+    --text-faint: #6b6e70;
+    --lime: #b9d97a;
+    --lime-dim: #8fa85f;
+    --amber: #e0ab5c;
+    --clay: #d68b76;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--lime-dim); color: #101210; }
+
+  a { color: inherit; }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px; }
+  }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(22,24,26,0.85);
+    border-bottom: 1px solid var(--card-border);
+  }
+  nav .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .nav-mark {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-mark .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 8px 1px rgba(185,217,122,0.6);
+  }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .nav-links a { text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  @media (max-width: 700px) { .nav-links { display: none; } }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    padding: 100px 0 80px;
+    border-bottom: 1px solid var(--card-border);
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::before {
+    content: "";
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(185,217,122,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--lime);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+  h1 {
+    font-family: var(--display);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: clamp(40px, 6vw, 68px);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    max-width: 780px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.1s forwards;
+  }
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.22s forwards;
+  }
+  .hero-meta {
+    margin-top: 40px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.34s forwards;
+  }
+  .hero-meta div { font-family: var(--mono); font-size: 12px; color: var(--text-faint); }
+  .hero-meta span { display: block; color: var(--text); font-size: 13px; margin-top: 4px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Section shell ---------- */
+  section { padding: 84px 0; border-bottom: 1px solid var(--card-border); }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--lime);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(28px, 3.6vw, 38px);
+    letter-spacing: -0.01em;
+    max-width: 640px;
+  }
+  .section-intro {
+    margin-top: 14px;
+    color: var(--text-dim);
+    max-width: 600px;
+    font-size: 15.5px;
+  }
+
+  /* ---------- Principles ---------- */
+  .principles-grid {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--card-border);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  @media (max-width: 760px) { .principles-grid { grid-template-columns: 1fr; } }
+  .principle {
+    background: var(--card);
+    padding: 32px 28px;
+  }
+  .principle .p-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+  }
+  .principle h3 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 21px;
+    margin-bottom: 10px;
+  }
+  .principle p { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- Journey ---------- */
+  .journey {
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .journey-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 1fr;
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--card-border);
+    align-items: start;
+  }
+  .journey-row:last-child { border-bottom: 1px solid var(--card-border); }
+  @media (max-width: 700px) {
+    .journey-row { grid-template-columns: 40px 1fr; }
+    .journey-row .j-purpose { grid-column: 2; padding-top: 8px; }
+  }
+  .j-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--lime-dim);
+    padding-top: 2px;
+  }
+  .j-what { font-size: 14.5px; }
+  .j-what b { display: block; font-family: var(--body); font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .j-what span { color: var(--text-dim); }
+  .j-purpose {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-faint);
+    padding-top: 3px;
+  }
+
+  /* ---------- Demo ---------- */
+  .demo-shell {
+    margin-top: 48px;
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 18px 20px;
+    background: transparent;
+    border: none;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: color 0.2s, background 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-btn:hover { color: var(--text-dim); }
+  .tab-btn.active {
+    color: var(--lime);
+    background: rgba(185,217,122,0.04);
+    border-bottom-color: var(--lime);
+  }
+  .tab-panel { display: none; padding: 36px; }
+  .tab-panel.active { display: block; }
+  @media (max-width: 640px) { .tab-panel { padding: 24px 18px; } }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input[type="text"],
+  .field textarea,
+  .field select {
+    background: var(--bg-raised);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--lime-dim);
+  }
+  .field textarea { resize: vertical; min-height: 64px; }
+  .radio-row { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 2px; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; color: var(--text-dim);
+    cursor: pointer;
+  }
+  .radio-opt input { accent-color: var(--lime); width: 15px; height: 15px; }
+
+  .check-btn {
+    margin-top: 28px;
+    width: 100%;
+    padding: 15px;
+    background: var(--lime);
+    color: #16181a;
+    border: none;
+    border-radius: 9px;
+    font-family: var(--body);
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .check-btn:hover { background: #cbe694; }
+  .check-btn:active { transform: scale(0.99); }
+  .check-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+  .checking-state {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .checking-state.active { display: flex; }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--lime);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Result card */
+  .result {
+    display: none;
+    margin-top: 28px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    padding: 28px;
+    background: var(--bg-raised);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .result.active { display: block; }
+  .result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .status-pill .sw { width: 7px; height: 7px; border-radius: 50%; }
+  .status-ready { color: var(--lime); border-color: var(--lime-dim); background: rgba(185,217,122,0.08); }
+  .status-ready .sw { background: var(--lime); }
+  .status-review { color: var(--amber); border-color: var(--amber); background: rgba(224,171,92,0.08); }
+  .status-review .sw { background: var(--amber); }
+  .status-action { color: var(--clay); border-color: var(--clay); background: rgba(214,139,118,0.08); }
+  .status-action .sw { background: var(--clay); }
+
+  .result h3 { font-family: var(--display); font-weight: 500; font-size: 22px; margin-bottom: 10px; }
+  .result p.explain { color: var(--text-dim); font-size: 14.5px; max-width: 620px; margin-bottom: 22px; }
+
+  /* Confidence gauge — signature element */
+  .gauge-wrap { margin-bottom: 24px; }
+  .gauge-label {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-faint);
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .gauge-track {
+    position: relative;
+    height: 8px;
+    border-radius: 100px;
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.7s cubic-bezier(0.16,1,0.3,1), background 0.4s;
+    width: 0%;
+  }
+  .gauge-zones {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-faint);
+    margin-top: 6px;
+  }
+
+  .suggested-actions { margin-top: 6px; }
+  .suggested-actions .sa-label {
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-faint);
+    text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px;
+  }
+  .sa-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .sa-list li {
+    font-size: 14px; color: var(--text);
+    padding-left: 18px; position: relative;
+  }
+  .sa-list li::before {
+    content: "→"; position: absolute; left: 0; color: var(--lime-dim);
+  }
+
+  .result-actions {
+    margin-top: 24px;
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .btn-secondary {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--lime-dim); color: var(--lime); }
+
+  /* Rightsholder tab */
+  .claim-card {
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 26px;
+    background: var(--bg-raised);
+  }
+  .claim-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  @media (max-width: 600px) { .claim-meta { grid-template-columns: 1fr; } }
+  .claim-meta div span { display: block; font-family: var(--mono); font-size: 11px; color: var(--text-faint); text-transform: uppercase; margin-bottom: 5px; }
+  .claim-meta div b { font-weight: 500; font-size: 14px; }
+
+  .status-track { display: flex; gap: 0; margin: 26px 0; }
+  .st-step { flex: 1; text-align: center; position: relative; }
+  .st-step .st-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--lime); margin: 0 auto 10px;
+    border: 3px solid var(--bg-raised);
+    box-shadow: 0 0 0 1px var(--lime-dim);
+  }
+  .st-step.pending .st-dot { background: var(--bg); box-shadow: 0 0 0 1px var(--card-border); }
+  .st-step::before {
+    content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 1px;
+    background: var(--lime-dim); z-index: -1;
+  }
+  .st-step:first-child::before { display: none; }
+  .st-step.pending::before { background: var(--card-border); }
+  .st-step .st-label { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+  .st-step.pending .st-label { color: var(--text-faint); }
+
+  .claim-body p { font-size: 14.5px; color: var(--text-dim); margin-bottom: 16px; }
+  .claim-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+  /* ---------- How it works ---------- */
+  .flow {
+    margin-top: 48px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-width: 620px;
+  }
+  .flow-node {
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .flow-node .fn-title { color: var(--lime); font-weight: 500; margin-bottom: 4px; }
+  .flow-node .fn-sub { color: var(--text-faint); font-size: 12px; }
+  .flow-arrow {
+    text-align: center;
+    color: var(--text-faint);
+    padding: 8px 0;
+    font-size: 15px;
+  }
+  .decision-support-note {
+    margin-top: 32px;
+    padding: 18px 22px;
+    border-left: 2px solid var(--lime-dim);
+    background: var(--bg-raised);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: var(--text-dim);
+    max-width: 620px;
+  }
+
+  /* ---------- Metrics ---------- */
+  .metrics-grid {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--card-border);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  @media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .metrics-grid { grid-template-columns: 1fr; } }
+  .metric {
+    background: var(--card);
+    padding: 26px 20px;
+  }
+  .metric .m-name {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+    min-height: 28px;
+  }
+  .metric .m-def { font-size: 13px; color: var(--text-dim); }
+
+  /* ---------- Tradeoff ---------- */
+  .tradeoff-box {
+    margin-top: 40px;
+    padding: 44px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, var(--bg-raised), var(--card));
+    border: 1px solid var(--card-border);
+  }
+  .tradeoff-box h3 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 26px;
+    color: var(--lime);
+    margin-bottom: 16px;
+  }
+  .tradeoff-box p { color: var(--text-dim); max-width: 620px; font-size: 15px; }
+  .tradeoff-axis {
+    margin-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    max-width: 620px;
+  }
+  .tradeoff-axis .line {
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+    margin: 0 14px;
+    align-self: center;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 48px 0 60px;
+  }
+  footer .disclaimer {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    line-height: 1.7;
+    max-width: 620px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="nav-mark"><span class="dot"></span>RELEASE READY</div>
+    <div class="nav-links">
+      <a href="#principles">Principles</a>
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#tradeoff">Tradeoff</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Independent product concept — podcast publishing</div>
+    <h1>A creator-first pre-publication workflow for safer, rights-aware podcast publishing.</h1>
+    <p class="hero-sub">Creators need to know about publishing issues before release. Rightsholders need a real way to raise concerns. Platforms need triage that scales without losing fairness.</p>
+    <div class="hero-meta">
+      <div>Format<span>Interactive prototype</span></div>
+      <div>Scope<span>Pre-publication readiness + rights resolution</span></div>
+      <div>Status<span>Concept, fictional data only</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="principles">
+  <div class="wrap">
+    <div class="section-label">Product principles</div>
+    <h2>Three commitments the workflow is built around.</h2>
+    <div class="principles-grid">
+      <div class="principle">
+        <div class="p-label">01</div>
+        <h3>Prevent early</h3>
+        <p>Identify missing information and potential risks before content reaches listeners — not after a complaint arrives.</p>
+      </div>
+      <div class="principle">
+        <div class="p-label">02</div>
+        <h3>Explain clearly</h3>
+        <p>Give creators understandable reasons, relevant evidence requirements, and a next step they can actually take.</p>
+      </div>
+      <div class="principle">
+        <div class="p-label">03</div>
+        <h3>Resolve fairly</h3>
+        <p>Support documentation, editing, human review, and appeals for any decision that depends on context.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="wrap">
+    <div class="section-label">Prototype user journey</div>
+    <h2>What a creator moves through, end to end.</h2>
+    <div class="journey">
+      <div class="journey-row">
+        <div class="j-num">01</div>
+        <div class="j-what"><b>Submit episode</b><span>Upload audio, title, description, territory, rights confirmation, and AI-use disclosure</span></div>
+        <div class="j-purpose">Collect the details needed for an initial readiness assessment</div>
+      </div>
+      <div class="journey-row">
+        <div class="j-num">02</div>
+        <div class="j-what"><b>Automated check</b><span>A short "Checking release readiness" state</span></div>
+        <div class="j-purpose">Triage routine or higher-risk cases for further review</div>
+      </div>
+      <div class="journey-row">
+        <div class="j-num">03</div>
+        <div class="j-what"><b>Readiness result</b><span>Ready to publish / Needs review / Action needed</span></div>
+        <div class="j-purpose">Give a clear, non-legal status before release</div>
+      </div>
+      <div class="journey-row">
+        <div class="j-num">04</div>
+        <div class="j-what"><b>Resolution options</b><span>Edit details, submit documentation, remove a flagged segment, or request review</span></div>
+        <div class="j-purpose">Make the compliant path easy and actionable</div>
+      </div>
+      <div class="journey-row">
+        <div class="j-num">05</div>
+        <div class="j-what"><b>Publish or review</b><span>Publish when ready, or route nuanced cases to human review</span></div>
+        <div class="j-purpose">Balance publishing speed with integrity safeguards</div>
+      </div>
+      <div class="journey-row">
+        <div class="j-num">06</div>
+        <div class="j-what"><b>Rights concern</b><span>A separate rightsholder claim flow with evidence, status, and creator response</span></div>
+        <div class="j-purpose">Create a transparent, auditable resolution process</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="section-label">Interactive demo</div>
+    <h2>Try the submission and rightsholder flows.</h2>
+    <p class="section-intro">All fields are fictional. The readiness outcome is generated from your form responses, not a real content system.</p>
+
+    <div class="demo-shell">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="submit">Creator submission</button>
+        <button class="tab-btn" data-tab="rights">Rightsholder portal</button>
+      </div>
+
+      <!-- SUBMIT TAB -->
+      <div class="tab-panel active" id="panel-submit">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="ep-title">Episode title</label>
+            <input type="text" id="ep-title" placeholder="e.g. Episode 42: Rebuilding the Archive" value="Episode 42: Rebuilding the Archive">
+          </div>
+          <div class="field full">
+            <label for="ep-desc">Description</label>
+            <textarea id="ep-desc" placeholder="What's this episode about?">A conversation about digital preservation, with a short clip discussed for commentary purposes.</textarea>
+          </div>
+          <div class="field">
+            <label for="ep-territory">Territory</label>
+            <select id="ep-territory">
+              <option>Worldwide</option>
+              <option>United States</option>
+              <option>European Union</option>
+              <option>United Kingdom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ep-type">Content type</label>
+            <select id="ep-type">
+              <option>Interview / conversation</option>
+              <option>Narrative / scripted</option>
+              <option>Commentary / review</option>
+              <option>Music-focused</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Does this episode include third-party material?</label>
+            <div class="radio-row">
+              <label class="radio-opt"><input type="radio" name="third-party" value="none" checked> No third-party material</label>
+              <label class="radio-opt"><input type="radio" name="third-party" value="cleared"> Yes, and I have clearance</label>
+              <label class="radio-opt"><input type="radio" name="third-party" value="unclear"> Yes, unsure about clearance</label>
+            </div>
+          </div>
+          <div class="field full">
+            <label>Generative-AI disclosure</label>
+            <div class="radio-row">
+              <label class="radio-opt"><input type="radio" name="ai-use" value="none" checked> No AI-generated voice or content</label>
+              <label class="radio-opt"><input type="radio" name="ai-use" value="disclosed"> AI-generated content, disclosed</label>
+              <label class="radio-opt"><input type="radio" name="ai-use" value="undisclosed"> Not sure how to disclose this</label>
+            </div>
+          </div>
+        </div>
+
+        <button class="check-btn" id="check-btn">Check release readiness</button>
+
+        <div class="checking-state" id="checking-state">
+          <span class="pulse-dot"></span> Checking release readiness…
+        </div>
+
+        <div class="result" id="result-box">
+          <div class="result-top">
+            <div class="status-pill" id="status-pill"><span class="sw"></span><span id="status-text">Ready to publish</span></div>
+          </div>
+          <h3 id="result-heading">Ready to publish</h3>
+          <p class="explain" id="result-explain">Your episode has completed the available pre-publication checks and is ready to publish.</p>
+
+          <div class="gauge-wrap">
+            <div class="gauge-label"><span>Confidence level</span><span id="gauge-percent">92%</span></div>
+            <div class="gauge-track"><div class="gauge-fill" id="gauge-fill"></div></div>
+            <div class="gauge-zones"><span>Low</span><span>Needs review</span><span>High</span></div>
+          </div>
+
+          <div class="suggested-actions">
+            <div class="sa-label">Suggested actions</div>
+            <ul class="sa-list" id="sa-list">
+              <li>No further action needed — you can publish now</li>
+            </ul>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-secondary" id="btn-review">Request human review</button>
+            <button class="btn-secondary" id="btn-reset">Start a new check</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHTS TAB -->
+      <div class="tab-panel" id="panel-rights">
+        <div class="claim-card">
+          <div class="claim-meta">
+            <div><span>Claim ID</span><b>RC-88214</b></div>
+            <div><span>Episode</span><b>Ep. 37 — Live Session Recap</b></div>
+            <div><span>Filed</span><b>3 days ago</b></div>
+          </div>
+
+          <div class="status-track">
+            <div class="st-step"><div class="st-dot"></div><div class="st-label">Submitted</div></div>
+            <div class="st-step"><div class="st-dot"></div><div class="st-label">Under review</div></div>
+            <div class="st-step pending"><div class="st-dot"></div><div class="st-label">Creator response</div></div>
+            <div class="st-step pending"><div class="st-dot"></div><div class="st-label">Resolved</div></div>
+          </div>
+
+          <div class="claim-body">
+            <p><b style="color: var(--text); font-weight:500;">Rightsholder claim</b><br>A rights concern has been submitted regarding material in this episode. You can review the claim, provide supporting documentation, or respond through the resolution process.</p>
+            <p>Fictional example: the claim references a 12-second excerpt beginning at 14:02. The creator has not yet responded.</p>
+          </div>
+
+          <div class="claim-actions">
+            <button class="btn-secondary">View claim details</button>
+            <button class="btn-secondary">Submit supporting documentation</button>
+            <button class="btn-secondary">Respond to claim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-label">How it works</div>
+    <h2>A readable system flow, not a black box.</h2>
+    <p class="section-intro">The goal here is legibility: what data goes in, what happens to it, and where a person can step in.</p>
+
+    <div class="flow">
+      <div class="flow-node">
+        <div class="fn-title">Creator upload + metadata</div>
+        <div class="fn-sub">title, description, territory, disclosures</div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">
+        <div class="fn-title">Pre-publication checks</div>
+        <div class="fn-sub">metadata completeness, disclosure, rights signals, safety signals</div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">
+        <div class="fn-title">Risk classification</div>
+        <div class="fn-sub">low confidence / needs review / high confidence</div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">
+        <div class="fn-title">Creator resolution workflow</div>
+        <div class="fn-sub">edit, document, appeal, human review</div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">
+        <div class="fn-title">Decision log + publish status</div>
+        <div class="fn-sub">auditable record of what happened and why</div>
+      </div>
+    </div>
+
+    <div class="decision-support-note">
+      The system is designed as decision support, not an automated legal determination. High-impact or context-dependent cases remain eligible for human review and appeal.
+    </div>
+  </div>
+</section>
+
+<section id="metrics">
+  <div class="wrap">
+    <div class="section-label">Metrics</div>
+    <h2>What this workflow would actually be judged on.</h2>
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="m-name">Pre-publication resolution rate</div>
+        <div class="m-def">Share of potential issues resolved before content is released.</div>
+      </div>
+      <div class="metric">
+        <div class="m-name">Median time to readiness</div>
+        <div class="m-def">Time from upload to a publishable or reviewable decision.</div>
+      </div>
+      <div class="metric">
+        <div class="m-name">Resolution completion rate</div>
+        <div class="m-def">Percentage of creators who successfully complete a requested action.</div>
+      </div>
+      <div class="metric">
+        <div class="m-name">Appeal overturn rate</div>
+        <div class="m-def">Percentage of automated or initial decisions changed after review.</div>
+      </div>
+      <div class="metric">
+        <div class="m-name">Repeat-issue rate</div>
+        <div class="m-def">Percentage of creators with similar unresolved issues again within a defined period.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tradeoff" style="border-bottom: none;">
+  <div class="wrap">
+    <div class="section-label">Product tradeoff</div>
+    <div class="tradeoff-box">
+      <h3>Speed versus confidence.</h3>
+      <p>The goal is not to place every episode into review. It is to apply the right amount of friction based on risk, while making the reasons and resolution path clear for creators.</p>
+      <div class="tradeoff-axis">
+        <span>Fast, low friction</span>
+        <span class="line"></span>
+        <span>Slow, high certainty</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer">Independent product concept by Haider Ali. Not affiliated with Spotify. This prototype provides decision support and does not make legal determinations. All names, claims, and figures shown are fictional and used for demonstration only.</p>
+  </div>
+</footer>
+
+<script>
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = { submit: document.getElementById('panel-submit'), rights: document.getElementById('panel-rights') };
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(panels).forEach(p => p.classList.remove('active'));
+      panels[btn.dataset.tab].classList.add('active');
+    });
+  });
+
+  // Demo logic
+  const checkBtn = document.getElementById('check-btn');
+  const checkingState = document.getElementById('checking-state');
+  const resultBox = document.getElementById('result-box');
+  const statusPill = document.getElementById('status-pill');
+  const statusText = document.getElementById('status-text');
+  const resultHeading = document.getElementById('result-heading');
+  const resultExplain = document.getElementById('result-explain');
+  const gaugeFill = document.getElementById('gauge-fill');
+  const gaugePercent = document.getElementById('gauge-percent');
+  const saList = document.getElementById('sa-list');
+
+  const outcomes = {
+    ready: {
+      pillClass: 'status-ready',
+      label: 'Ready to publish',
+      heading: 'Ready to publish',
+      explain: 'Your episode has completed the available pre-publication checks and is ready to publish.',
+      confidence: 94,
+      color: 'var(--lime)',
+      actions: ['No further action needed — you can publish now']
+    },
+    review: {
+      pillClass: 'status-review',
+      label: 'Needs review',
+      heading: 'Needs review',
+      explain: 'We need a little more information before publishing. Your episode may include third-party material, and additional rights documentation could help us complete the review.',
+      confidence: 58,
+      color: 'var(--amber)',
+      actions: [
+        'Submit documentation for the third-party material referenced',
+        'Confirm the territory this episode should be available in',
+        'Request human review if you believe this was flagged in error'
+      ]
+    },
+    action: {
+      pillClass: 'status-action',
+      label: 'Action needed',
+      heading: 'Action needed',
+      explain: 'We found information that may need to be updated before publication. Review the items below, make changes if needed, or request a review if you believe this was flagged in error.',
+      confidence: 31,
+      color: 'var(--clay)',
+      actions: [
+        'Clarify your generative-AI disclosure before continuing',
+        'Provide clearance details for the third-party material',
+        'Edit the episode description to reflect included content',
+        'Request human review if you believe this was flagged in error'
+      ]
+    }
+  };
+
+  function getOutcomeKey() {
+    const thirdParty = document.querySelector('input[name="third-party"]:checked').value;
+    const aiUse = document.querySelector('input[name="ai-use"]:checked').value;
+
+    if (thirdParty === 'unclear' || aiUse === 'undisclosed') return 'action';
+    if (thirdParty === 'cleared' || aiUse === 'disclosed') return 'review';
+    return 'ready';
+  }
+
+  checkBtn.addEventListener('click', () => {
+    resultBox.classList.remove('active');
+    checkingState.classList.add('active');
+    checkBtn.disabled = true;
+
+    setTimeout(() => {
+      checkingState.classList.remove('active');
+      checkBtn.disabled = false;
+
+      const key = getOutcomeKey();
+      const o = outcomes[key];
+
+      statusPill.className = 'status-pill ' + o.pillClass;
+      statusText.textContent = o.label;
+      resultHeading.textContent = o.heading;
+      resultExplain.textContent = o.explain;
+      gaugePercent.textContent = o.confidence + '%';
+      gaugeFill.style.background = o.color;
+
+      saList.innerHTML = '';
+      o.actions.forEach(a => {
+        const li = document.createElement('li');
+        li.textContent = a;
+        saList.appendChild(li);
+      });
+
+      resultBox.classList.add('active');
+      // animate gauge after paint
+      gaugeFill.style.width = '0%';
+      requestAnimationFrame(() => {
+        setTimeout(() => { gaugeFill.style.width = o.confidence + '%'; }, 30);
+      });
+
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 900);
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    resultBox.classList.remove('active');
+    document.querySelector('input[name="third-party"][value="none"]').checked = true;
+    document.querySelector('input[name="ai-use"][value="none"]').checked = true;
+  });
+
+  document.getElementById('btn-review').addEventListener('click', (e) => {
+    e.target.textContent = 'Review requested ✓';
+    e.target.disabled = true;
+  });
+</script>
+
+</body>
+</html>
